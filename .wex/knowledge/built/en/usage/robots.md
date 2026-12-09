@@ -67,17 +67,17 @@ wexample_symfony_seo:
 
 ## Keeping one page out of the index
 
-A page an app opens to everyone but has no reason to show in search results — a sign-in form, a password reset, an account's settings — says so through its route's default `_robots`, set by any bundle without depending on this one:
+A page an app opens to everyone but has no reason to show in search results — a sign-in form, a password reset, an account's settings — says so through its route's option `robots`, as it leaves the sitemap through `sitemap: false`, set by any bundle without depending on this one:
 
 ```php
-#[Route('/login', name: 'login', defaults: ['_robots' => 'noindex, nofollow'])]
+#[Route('/login', name: 'login', options: ['robots' => 'noindex, nofollow'])]
 ```
 
 On a controller's class, it holds for every route of the class:
 
 ```php
-#[Route(defaults: ['_robots' => 'noindex, nofollow'])]
+#[Route(options: ['robots' => 'noindex, nofollow'])]
 final class SecurityController extends AbstractController
 ```
 
-The page carries the directive as its robots meta and its `X-Robots-Tag` header, and the sitemap leaves the route out (`RobotsDirectiveService`). `disallow_all` still wins over it: the whole app is then `noindex, nofollow`.
+The page carries the directive as its robots meta and its `X-Robots-Tag` header, and the sitemap leaves the route out (`RobotsDirectiveService`). The route table is not read at each request: `RobotsRouteLoader` copies the option to the route's defaults (`_robots`) as the routes are loaded, which the router's cache keeps and the request carries as an attribute. `disallow_all` still wins over it: the whole app is then `noindex, nofollow`.
