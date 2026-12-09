@@ -64,3 +64,21 @@ wexample_symfony_seo:
 ## What it does not do
 
 `robots.txt` only says "do not crawl", never "do not index", and only polite crawlers read it. A URL disallowed here may still show up in results if it is linked from elsewhere. Keeping a page out of the index takes the page itself saying so: with `disallow_all`, every page rendered by symfony-loader carries `<meta name="robots" content="noindex, nofollow">` in its head (`RobotsMetaProvider`, through `HeadMetaProviderInterface`). Files that are not pages — a PDF, an image — have no head: every response the app sends carries `X-Robots-Tag: noindex, nofollow` as well (`RobotsHeaderSubscriber`), unless it set that header itself. A file the web server serves alone, from `public/`, never reaches the app and gets neither.
+
+## Keeping one page out of the index
+
+A page an app opens to everyone but has no reason to show in search results — a sign-in form, a password reset, an account's settings — says so through its route's default `_robots`, set by any bundle without depending on this one:
+
+```php
+#[Route('/login', name: 'login', defaults: ['_robots' => 'noindex, nofollow'])]
+```
+
+On a controller's class, it holds for every route of the class:
+
+```php
+#[Route(defaults: ['_robots' => 'noindex, nofollow'])]
+final class SecurityController extends AbstractController
+```
+
+The page carries the directive as its robots meta and its `X-Robots-Tag` header, and the sitemap leaves the route out (`RobotsDirectiveService`). `disallow_all` still wins over it: the whole app is then `noindex, nofollow`.
+

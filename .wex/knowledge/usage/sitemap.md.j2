@@ -2,7 +2,7 @@
 
 `/sitemap.xml` lists the pages a visitor can open, read off the routes rather than written by hand: those answering GET with nothing in their path but the language, in every language the path offers, each one pointing at the others through `hreflang` alternates and an `x-default`.
 
-Left out: paths read by programs (`/_…`, `/api`), files (`/robots.txt`), pages behind a sign-in — `#[IsGranted]` on the controller or a role in the app's `access_control` —, routes carrying the option `sitemap: false`, what robots.txt keeps crawlers from, and the patterns the app excludes:
+Left out: paths read by programs (`/_…`, `/api`), files (`/robots.txt`), pages behind a sign-in — `#[IsGranted]` on the controller or a role in the app's `access_control` —, routes carrying the option `sitemap: false` or kept out of the index by their default `_robots` (see robots), what robots.txt keeps crawlers from, and the patterns the app excludes:
 
 ```yaml
 wexample_symfony_seo:

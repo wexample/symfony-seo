@@ -24,6 +24,7 @@ class SitemapServiceTest extends TestCase
         $routes->add('open', new Route('/open'));
         $routes->add('closed', new Route('/closed'));
         $routes->add('public', new Route('/public'));
+        $routes->add('login', new Route('/login', ['_robots' => 'noindex, nofollow']));
         $routes->add('article', new Route('/{_locale}/articles/{slug}', ['_locale' => 'en'], ['_locale' => 'en|fr']));
 
         $router = $this->createStub(RouterInterface::class);
@@ -75,6 +76,11 @@ class SitemapServiceTest extends TestCase
             ['http://localhost/open', 'http://localhost/closed', 'http://localhost/public'],
             $this->urls($this->createService(null))
         );
+    }
+
+    public function testAPageItsRouteKeepsOutOfTheIndexIsLeftOut(): void
+    {
+        $this->assertNotContains('http://localhost/login', $this->urls($this->createService(null)));
     }
 
     public function testARouteWithAParameterIsListedOnlyThroughAProvider(): void

@@ -20,7 +20,8 @@ use Wexample\SymfonySeo\Interface\SitemapProviderInterface;
  * parameter, filled in by the app that knows its values. Left out: paths for programs (`/_…`, `/api`), files
  * (`/robots.txt`), pages behind a sign-in (`#[IsGranted]` or the app's
  * `access_control`), routes with the
- * option `sitemap: false`, what robots.txt keeps crawlers from, and what the
+ * option `sitemap: false` or kept out of the index (`_robots: 'noindex…'`,
+ * RobotsDirectiveService), what robots.txt keeps crawlers from, and what the
  * app excludes.
  */
 class SitemapService
@@ -54,6 +55,7 @@ class SitemapService
         private readonly iterable $providers = [],
         #[Autowire(param: WexampleSymfonySeoExtension::PARAMETER_SITEMAP_MAX_URLS)]
         private readonly int $maxUrls = 50000,
+        private readonly RobotsDirectiveService $directives = new RobotsDirectiveService(false),
     ) {
     }
 
@@ -169,7 +171,8 @@ class SitemapService
      */
     private function isPage(Route $route): bool
     {
-        if (false === $route->getOption(self::OPTION)) {
+        // Kept out of the index by its route, or out of the sitemap.
+        if (false === $route->getOption(self::OPTION) || $this->directives->isNoindex($route)) {
             return false;
         }
 

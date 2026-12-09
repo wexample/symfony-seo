@@ -9,6 +9,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\ResponseEvent;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
 use Wexample\SymfonySeo\EventSubscriber\RobotsHeaderSubscriber;
+use Wexample\SymfonySeo\Service\RobotsDirectiveService;
 
 class RobotsHeaderSubscriberTest extends TestCase
 {
@@ -40,6 +41,13 @@ class RobotsHeaderSubscriberTest extends TestCase
         $this->assertSame('noindex', $response->headers->get('X-Robots-Tag'));
     }
 
+    public function testAPageItsRouteKeepsOutOfTheIndexIsMarked(): void
+    {
+        $request = new Request(attributes: ['_robots' => 'noindex, nofollow']);
+
+        $this->assertSame('noindex, nofollow', $this->dispatch(false, new Response(), request: $request)->headers->get('X-Robots-Tag'));
+    }
+
     public function testASubRequestIsLeftToTheMainOne(): void
     {
         $response = $this->dispatch(true, new Response(), HttpKernelInterface::SUB_REQUEST);
@@ -51,9 +59,10 @@ class RobotsHeaderSubscriberTest extends TestCase
         bool $disallowAll,
         Response $response,
         int $type = HttpKernelInterface::MAIN_REQUEST,
+        Request $request = new Request(),
     ): Response {
-        $event = new ResponseEvent($this->createStub(HttpKernelInterface::class), new Request(), $type, $response);
-        (new RobotsHeaderSubscriber($disallowAll))->onResponse($event);
+        $event = new ResponseEvent($this->createStub(HttpKernelInterface::class), $request, $type, $response);
+        (new RobotsHeaderSubscriber(new RobotsDirectiveService($disallowAll)))->onResponse($event);
 
         return $event->getResponse();
     }

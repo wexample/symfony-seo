@@ -2,28 +2,30 @@
 
 namespace Wexample\SymfonySeo\Service;
 
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Wexample\SymfonyHelpers\Interface\HeadMetaProviderInterface;
-use Wexample\SymfonySeo\DependencyInjection\WexampleSymfonySeoExtension;
 
 /**
- * An app closed to search engines (`robots.disallow_all`) says it on every
- * page too: robots.txt keeps a crawler from fetching the pages, not a search
- * engine from listing an address it found elsewhere — a link in a mail, a
- * chat. Only the page itself can ask not to be listed.
+ * Prints what the response asks of the search engines in the page's head
+ * (RobotsDirectiveService): an app closed to them, or a page whose route asks
+ * it. robots.txt keeps a crawler from fetching a page, not a search engine from
+ * listing an address it found elsewhere — a link in a mail, a chat —: only the
+ * page itself can ask not to be listed.
  */
 class RobotsMetaProvider implements HeadMetaProviderInterface
 {
     public function __construct(
-        #[Autowire(param: WexampleSymfonySeoExtension::PARAMETER_ROBOTS_DISALLOW_ALL)]
-        private readonly bool $disallowAll,
+        private readonly RobotsDirectiveService $directives,
+        private readonly RequestStack $requestStack,
     ) {
     }
 
     public function getHeadMeta(array $document): array
     {
-        return $this->disallowAll
-            ? [['name' => 'robots', 'content' => 'noindex, nofollow']]
-            : [];
+        $directive = $this->directives->getDirective($this->requestStack->getMainRequest());
+
+        return null === $directive
+            ? []
+            : [['name' => 'robots', 'content' => $directive]];
     }
 }
