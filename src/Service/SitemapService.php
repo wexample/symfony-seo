@@ -20,7 +20,7 @@ use Wexample\SymfonySeo\Interface\SitemapProviderInterface;
  * parameter, filled in by the app that knows its values. Left out: paths for programs (`/_…`, `/api`), files
  * (`/robots.txt`), pages behind a sign-in (`#[IsGranted]` or the app's
  * `access_control`), routes with the
- * option `sitemap: false` or kept out of the index (`_robots: 'noindex…'`,
+ * option `sitemap: false` or kept out of the index (option `robots`,
  * RobotsDirectiveService), what robots.txt keeps crawlers from, and what the
  * app excludes.
  */

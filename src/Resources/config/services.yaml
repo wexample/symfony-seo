@@ -5,7 +5,7 @@ services:
         public: false
 
     Wexample\SymfonySeo\:
-        resource: '../../{Controller,EventSubscriber,Service}'
+        resource: '../../{Controller,EventSubscriber,Routing,Service}'
 
     # Read from a file of the package: what the code says, the same for every
     # request.

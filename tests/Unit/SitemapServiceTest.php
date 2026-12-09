@@ -24,7 +24,7 @@ class SitemapServiceTest extends TestCase
         $routes->add('open', new Route('/open'));
         $routes->add('closed', new Route('/closed'));
         $routes->add('public', new Route('/public'));
-        $routes->add('login', new Route('/login', ['_robots' => 'noindex, nofollow']));
+        $routes->add('login', new Route('/login', options: ['robots' => 'noindex, nofollow']));
         $routes->add('article', new Route('/{_locale}/articles/{slug}', ['_locale' => 'en'], ['_locale' => 'en|fr']));
 
         $router = $this->createStub(RouterInterface::class);
