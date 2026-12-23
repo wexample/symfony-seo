@@ -163,8 +163,22 @@ class Configuration implements ConfigurationInterface
                         ->booleanNode('enabled')
                             ->defaultTrue()
                         ->end()
-                        // Null serves the neutral icon shipped with the bundle.
+                        // A ready-made .ico served as it is. Null serves the
+                        // neutral icon shipped with the bundle — unless `source`.
                         ->scalarNode('path')
+                            ->defaultNull()
+                        ->end()
+                        // A square picture (PNG, 512 px or more) every icon is
+                        // drawn from: favicon.ico, the apple-touch-icon, the
+                        // icons of the web app manifest, and the head links
+                        // naming them. Wins over `path`.
+                        ->scalarNode('source')
+                            ->defaultNull()
+                        ->end()
+                        // The colour a browser paints around the app — its
+                        // address bar on a phone, a window's title bar —, in
+                        // the manifest and the head (`#c7362a`).
+                        ->scalarNode('theme_color')
                             ->defaultNull()
                         ->end()
                     ->end()

@@ -26,6 +26,8 @@ class WexampleSymfonySeoExtension extends AbstractWexampleSymfonyExtension
     public const string PARAMETER_SITEMAP_MAX_URLS = 'wexample_symfony_seo.sitemap.max_urls';
     public const string PARAMETER_FAVICON_ENABLED = 'wexample_symfony_seo.favicon.enabled';
     public const string PARAMETER_FAVICON_PATH = 'wexample_symfony_seo.favicon.path';
+    public const string PARAMETER_FAVICON_SOURCE = 'wexample_symfony_seo.favicon.source';
+    public const string PARAMETER_FAVICON_THEME_COLOR = 'wexample_symfony_seo.favicon.theme_color';
     public const string PARAMETER_REDIRECT_HOSTS = 'wexample_symfony_seo.redirect_hosts';
     public const string PARAMETER_STRUCTURED_DATA = 'wexample_symfony_seo.structured_data';
     public const string PARAMETER_STRUCTURED_DATA_PAGES = 'wexample_symfony_seo.structured_data_pages';
@@ -87,5 +89,7 @@ class WexampleSymfonySeoExtension extends AbstractWexampleSymfonyExtension
             self::PARAMETER_FAVICON_PATH,
             $config['favicon']['path'] ?? __DIR__.'/../Resources/favicon/favicon.ico'
         );
+        $container->setParameter(self::PARAMETER_FAVICON_SOURCE, $config['favicon']['source']);
+        $container->setParameter(self::PARAMETER_FAVICON_THEME_COLOR, $config['favicon']['theme_color']);
     }
 }

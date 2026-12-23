@@ -1,0 +1,6 @@
+wexample_symfony_seo:
+  open_graph:
+    site_name: Fixture App
+  favicon:
+    source: '%kernel.project_dir%/../Favicon/source.png'
+    theme_color: '#c7362a'

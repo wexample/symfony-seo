@@ -34,6 +34,12 @@ services:
   Wexample\SymfonySeo\Tests\Fixtures\Sitemap\:
     resource: '../../Sitemap/'
 
+  # Read by the base template of symfony-loader, which this fixture does not load.
+  test.favicon_link_provider:
+    alias: Wexample\SymfonySeo\Service\FaviconLinkProvider
+  test.theme_color_meta_provider:
+    alias: Wexample\SymfonySeo\Service\ThemeColorMetaProvider
+
 doctrine:
   orm:
     enable_native_lazy_objects: true
