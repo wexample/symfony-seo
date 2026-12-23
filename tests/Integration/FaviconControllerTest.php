@@ -5,9 +5,12 @@ namespace Wexample\SymfonySeo\Tests\Integration;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Wexample\SymfonySeo\Service\FaviconLinkProvider;
+use Wexample\SymfonySeo\Tests\Traits\CreatesSchemaTrait;
 
 class FaviconControllerTest extends WebTestCase
 {
+    use CreatesSchemaTrait;
+
     public function testTheRouteServesTheBundledIcon(): void
     {
         $client = static::createClient();
@@ -28,6 +31,10 @@ class FaviconControllerTest extends WebTestCase
     public function testWithoutASourceTheOtherIconsAreNotOfferedNorNamed(): void
     {
         $client = static::createClient();
+        // An icon not offered is a page found nowhere, which reads the redirects
+        // of the one kernel every request is served by.
+        $client->disableReboot();
+        self::createSchema();
 
         foreach (['/apple-touch-icon.png', '/icon-192.png', '/manifest.webmanifest'] as $path) {
             $client->request('GET', $path);

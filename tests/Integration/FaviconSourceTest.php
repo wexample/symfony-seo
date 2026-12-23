@@ -6,12 +6,15 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Response;
 use Wexample\SymfonySeo\Service\FaviconLinkProvider;
 use Wexample\SymfonySeo\Tests\Fixtures\App\FaviconAppKernel;
+use Wexample\SymfonySeo\Tests\Traits\CreatesSchemaTrait;
 
 /**
  * Every icon drawn from the fixture's 512 px picture.
  */
 class FaviconSourceTest extends WebTestCase
 {
+    use CreatesSchemaTrait;
+
     protected static function getKernelClass(): string
     {
         return FaviconAppKernel::class;
@@ -53,6 +56,8 @@ class FaviconSourceTest extends WebTestCase
     public function testAnotherSizeIsNotOffered(): void
     {
         $client = static::createClient();
+        // A size not offered is a page found nowhere, which reads the redirects.
+        self::createSchema();
         $client->request('GET', '/icon-64.png');
 
         $this->assertSame(Response::HTTP_NOT_FOUND, $client->getResponse()->getStatusCode());
