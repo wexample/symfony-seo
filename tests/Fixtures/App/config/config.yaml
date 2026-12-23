@@ -43,3 +43,11 @@ services:
 doctrine:
   orm:
     enable_native_lazy_objects: true
+    resolve_target_entities:
+      Wexample\SymfonyHelpers\Entity\Interfaces\MediaEntityInterface: Wexample\SymfonySeo\Tests\Fixtures\Entity\Picture
+    mappings:
+      FixtureEntities:
+        type: attribute
+        dir: '%kernel.project_dir%/../Entity'
+        prefix: 'Wexample\SymfonySeo\Tests\Fixtures\Entity'
+        is_bundle: false
