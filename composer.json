@@ -1,7 +1,7 @@
 {
   "name": "wexample/symfony-seo",
   "description": "Search engine facing endpoints for Symfony, composed by the installed bundles",
-  "version": "16.0.1",
+  "version": "17.0.0",
   "type": "library",
   "license": "MIT",
   "autoload": {
