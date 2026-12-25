@@ -17,8 +17,9 @@ class SitemapServiceTest extends TestCase
 {
     /**
      * @param SitemapProviderInterface[] $providers
+     * @param array<string, Route>       $extraRoutes
      */
-    private function createService(?AccessMap $accessMap, array $providers = [], int $maxUrls = 50000): SitemapService
+    private function createService(?AccessMap $accessMap, array $providers = [], int $maxUrls = 50000, array $extraRoutes = []): SitemapService
     {
         $routes = new RouteCollection();
         $routes->add('open', new Route('/open'));
@@ -26,6 +27,10 @@ class SitemapServiceTest extends TestCase
         $routes->add('public', new Route('/public'));
         $routes->add('login', new Route('/login', options: ['robots' => 'noindex, nofollow']));
         $routes->add('article', new Route('/{_locale}/articles/{slug}', ['_locale' => 'en'], ['_locale' => 'en|fr']));
+
+        foreach ($extraRoutes as $name => $route) {
+            $routes->add($name, $route);
+        }
 
         $router = $this->createStub(RouterInterface::class);
         $router->method('getRouteCollection')->willReturn($routes);
@@ -103,6 +108,25 @@ class SitemapServiceTest extends TestCase
             array_map(static fn ($entry): string => $entry->url, $entries)
         );
         $this->assertSame('http://localhost/en/articles/hello', $entries[1]->alternates['x-default']);
+    }
+
+    public function testALocaleWrittenWithAHyphenKeepsThePageInEachLanguage(): void
+    {
+        // As the localized routes carry it: written through preg_quote(),
+        // which escapes the hyphen.
+        $requirement = implode('|', array_map('preg_quote', ['en', 'zh-Hant']));
+        $entries = array_values(array_filter(
+            $this->createService(null, extraRoutes: [
+                'guide' => new Route('/{_locale}/guide', ['_locale' => 'en'], ['_locale' => $requirement]),
+            ])->getEntries(),
+            static fn ($entry): bool => str_contains($entry->url, '/guide')
+        ));
+
+        $this->assertSame(
+            ['http://localhost/en/guide', 'http://localhost/zh-Hant/guide'],
+            array_map(static fn ($entry): string => $entry->url, $entries)
+        );
+        $this->assertSame('http://localhost/zh-Hant/guide', $entries[0]->alternates['zh-Hant']);
     }
 
     public function testPagesBeyondWhatAFileListsAreSplitIntoFiles(): void

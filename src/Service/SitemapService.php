@@ -235,7 +235,9 @@ class SitemapService
             return [];
         }
 
-        $requirement = (string) $route->getRequirement(self::LOCALE);
+        // Localized routes carry the list written through preg_quote(), which
+        // escapes the hyphen of `zh-Hant`: read back as the locale is written.
+        $requirement = str_replace('\\-', '-', (string) $route->getRequirement(self::LOCALE));
 
         return preg_match('/^[\w-]+(\|[\w-]+)*$/', $requirement)
             ? explode('|', $requirement)
