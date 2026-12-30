@@ -1,6 +1,6 @@
 # symfony-seo
 
-Version: 19.0.0
+Version: 19.0.1
 
 Search engine facing endpoints for Symfony, composed by the installed bundles
 
